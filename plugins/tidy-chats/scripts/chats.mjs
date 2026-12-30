@@ -22,6 +22,7 @@ const SECRETS = [
   [/\b\d{8,10}:[A-Za-z0-9_-]{30,}/g, "[bot token]"],
   [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]+):[^\s@]+@/gi, "$1:[password]@"],
   [/\b(?:gh[pousr]_|github_pat_|glpat-|xox[abprs]-|sk-|rk_live_|sk_live_|AKIA|AIza)[A-Za-z0-9_-]{12,}/g, "[key]"],
+  [/\b(?:npm_|hf_)[A-Za-z0-9]{30,}\b/g, "[key]"],
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+/g, "[token]"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, "[private key]"],
   [/\b((?:password|passwd|parol|secret|token|api[_-]?key)\s*[:=]\s*)\S+/gi, "$1[hidden]"],

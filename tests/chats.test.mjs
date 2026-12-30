@@ -54,12 +54,12 @@ test("the window is estimated per model", () => {
 test("secrets are hidden, ordinary text stays", () => {
   // Joined at run time so that secret scanners do not flag this file.
   const bot = ["1234567890", "A".repeat(35)].join(":");
-  for (const secret of [bot, `ghp_${"a".repeat(36)}`, "postgresql://app:hunter22@db:5432/x", "password: hunter22", "4111 1111 1111 1111"]) {
+  for (const secret of [bot, ["npm_", "N".repeat(36)].join(""), ["hf_", "H".repeat(34)].join(""), `ghp_${"a".repeat(36)}`, "postgresql://app:hunter22@db:5432/x", "password: hunter22", "4111 1111 1111 1111"]) {
     const clean = redact(`before ${secret} after`);
     assert.ok(!clean.includes(secret) && !clean.includes("hunter22"), clean);
     assert.ok(clean.startsWith("before ") && clean.endsWith(" after"), clean);
   }
-  const plain = "Open http://localhost:3000/admin at 10:30, version 0.24.2, 5 000 000 so'm";
+  const plain = "Open http://localhost:3000/admin at 10:30, version 0.24.2, npm_install, hf_model, 5 000 000 so'm";
   assert.equal(redact(plain), plain);
 });
 

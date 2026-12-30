@@ -2,7 +2,7 @@
 // Reads Claude Code transcripts on this computer and reports what each chat is about, how full it is,
 // and whether its folder holds unsaved work. Read-only: it never writes, deletes or uses the network.
 //
-//   node chats.mjs scan [--days N] [--project TEXT] [--limit N] [--app-list FILE] [--no-git] [--json]
+//   node chats.mjs scan [--days N] [--project TEXT] [--limit N] [--app-list FILE] [--handoff NAME] [--no-git] [--json]
 //   node chats.mjs show <id prefix> [--last N]
 
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -100,9 +100,18 @@ const run = (args, cwd) => new Promise((done) => {
     (error, stdout, stderr) => done({ ok: !error, out: stdout, err: stderr }));
 });
 
-export async function folderState(folder, useGit = true) {
+function handoffNames(name) {
+  if (name === undefined) return HANDOFF_NAMES;
+  if (typeof name !== "string" || !name.trim() || name === "." || name === ".." || /[\\/:\x00-\x1f]/.test(name) || name.startsWith("--")) {
+    throw new Error("--handoff needs a file name, not a path");
+  }
+  return [...new Set([...HANDOFF_NAMES, name])];
+}
+
+export async function folderState(folder, useGit = true, customHandoff) {
+  const names = handoffNames(customHandoff);
   if (!folder || !existsSync(folder)) return { missing: true, notes: ["folder is gone"], handoff: [] };
-  const handoff = ["", "docs"].flatMap((sub) => HANDOFF_NAMES.map((name) => join(sub, name))).filter((p) => existsSync(join(folder, p)));
+  const handoff = ["", "docs"].flatMap((sub) => names.map((name) => join(sub, name))).filter((p) => existsSync(join(folder, p)));
   const notes = [];
   if (useGit) {
     const status = await run(["status", "--porcelain=v1", "--branch"], folder);
@@ -190,7 +199,11 @@ const short = (text, length) => (text.length > length ? `${text.slice(0, length)
 function options(args) {
   const found = { rest: [] };
   for (let i = 0; i < args.length; i += 1) {
-    if (["--days", "--project", "--limit", "--last", "--root", "--app-list"].includes(args[i])) found[args[i].slice(2)] = args[++i];
+    if (["--days", "--project", "--limit", "--last", "--root", "--app-list", "--handoff"].includes(args[i])) {
+      const key = args[i].slice(2);
+      found[key] = args[++i];
+      if (key === "handoff" && found[key] === undefined) throw new Error("--handoff needs a file name");
+    }
     else if (args[i].startsWith("--")) found[args[i].slice(2)] = true;
     else found.rest.push(args[i]);
   }
@@ -201,6 +214,7 @@ function options(args) {
 }
 
 export async function scan(root, opts = {}) {
+  handoffNames(opts.handoff);
   const sessions = opts["app-list"] ? readAppList(readFileSync(opts["app-list"], "utf8")) : null;
   let files = transcripts(root);
   if (opts.days) files = files.filter((f) => Date.now() - f.changed < opts.days * 86_400_000);
@@ -214,7 +228,7 @@ export async function scan(root, opts = {}) {
   const total = chats.length;
   if (opts.limit) chats = chats.slice(0, Number(opts.limit));
   const names = [...new Set(chats.map((c) => c.folder))];
-  const states = await inParallel(names, 4, (folder) => folderState(folder, !opts["no-git"]));
+  const states = await inParallel(names, 4, (folder) => folderState(folder, !opts["no-git"], opts.handoff));
   return { total, chats, unmatched, folders: Object.fromEntries(names.map((name, i) => [name, states[i]])) };
 }
 
@@ -263,7 +277,7 @@ async function main(argv) {
     for (const text of chat.answers.filter((t) => t.length > 200).slice(-last)) console.log(`\n${short(text, 4000)}`);
     return undefined;
   }
-  console.log("Usage:\n  chats.mjs scan [--days N] [--project TEXT] [--limit N] [--app-list FILE] [--no-git] [--json]\n  chats.mjs show <id> [--last N]");
+  console.log("Usage:\n  chats.mjs scan [--days N] [--project TEXT] [--limit N] [--app-list FILE] [--handoff NAME] [--no-git] [--json]\n  chats.mjs show <id> [--last N]");
   process.exitCode = 1;
   return undefined;
 }

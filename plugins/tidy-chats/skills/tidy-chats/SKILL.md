@@ -21,7 +21,7 @@ Answer in the user's language. Name chats and write handoff files in that langua
 node "${CLAUDE_PLUGIN_ROOT}/scripts/chats.mjs" scan
 ```
 
-Options: `--days 30`, `--project name`, `--limit 40`, `--json`. The script only reads. It lists chats by folder with their size, first and last requests, last answer, and what the folder holds: uncommitted work, unpushed commits, handoff files.
+Options: `--days 30`, `--project name`, `--limit 40`, `--handoff NOTES.md`, `--json`. A custom handoff file name is checked alongside the default names in the project root and docs folder. The script only reads. It lists chats by folder with their size, first and last requests, last answer, and what the folder holds: uncommitted work, unpushed commits, handoff files.
 
 **In the desktop app, give the script the app's own list.** Call `list_sessions` (one of the `ccd_session_mgmt` tools) with a limit of 200. A long result is saved to a file, so pass that path. If it came back directly, write it unchanged to a temporary file first.
 

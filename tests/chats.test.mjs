@@ -154,3 +154,17 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+test("scan recognizes a custom handoff name alongside the defaults", () => {
+  const root = join(temp, "handoff-scan"), project = join(temp, "handoff-project");
+  mkdirSync(join(project, "docs"), { recursive: true });
+  save(root, "aaaa8888", [user("Continue", { cwd: project })]);
+  writeFileSync(join(project, "HANDOFF.md"), "default");
+  writeFileSync(join(project, "docs", "NOTES.md"), "custom");
+  const cli = (...args) => execFileSync(process.execPath, [script, "scan", "--root", root, "--no-git", "--json", ...args], { encoding: "utf8", stdio: "pipe" });
+  assert.deepEqual(JSON.parse(cli("--handoff", "NOTES.md")).folders[project].handoff, ["HANDOFF.md", join("docs", "NOTES.md")]);
+  assert.deepEqual(JSON.parse(cli()).folders[project].handoff, ["HANDOFF.md"]);
+  assert.deepEqual(JSON.parse(cli("--handoff", "HANDOFF.md")).folders[project].handoff, ["HANDOFF.md"]);
+  assert.throws(() => cli("--handoff", "../NOTES.md"), /file name/);
+  assert.throws(() => cli("--handoff"), /file name/);
+});

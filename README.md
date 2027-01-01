@@ -4,7 +4,7 @@
 
 ![Left: a list of chats called "continue", "push it" and "can you check this". Right: the same chats named "Shop: checkout page redesign" and "Thesis: survey results", with one saved to HANDOFF.md.](assets/before-after.png)
 
-[O‘zbekcha](README.uz.md)
+[O‘zbekcha](README.uz.md) · [हिन्दी](README.hi.md)
 
 ## Install
 

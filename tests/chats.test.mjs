@@ -151,6 +151,11 @@ test("the command line works and explains mistakes", () => {
   assert.match(cli("scan", "--no-git"), /dddd4444[\s\S]*Fix the menu/);
   assert.equal(JSON.parse(cli("scan", "--no-git", "--json")).total, 1);
   assert.match(cli("show", "dddd"), /1\. Fix the menu/);
+  assert.throws(() => cli("show", "dddd", "--last", "0.5"), /whole number/);
+  assert.throws(() => cli("scan", "--limit", "1.2"), /whole number/);
+  assert.throws(() => cli("scan", "--days", "Infinity"), /needs a number/);
+  assert.throws(() => cli("scan", "--limit"), /needs a number/);
+  assert.match(cli("scan", "--no-git", "--days", "0.5"), /dddd4444/);
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });

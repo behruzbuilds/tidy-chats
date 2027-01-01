@@ -195,7 +195,10 @@ function options(args) {
     else found.rest.push(args[i]);
   }
   for (const name of ["days", "limit", "last"]) {
-    if (found[name] !== undefined && !(Number(found[name]) > 0)) throw new Error(`--${name} needs a number above 0`);
+    if (!Object.hasOwn(found, name)) continue;
+    const value = Number(found[name]);
+    if (!Number.isFinite(value) || value <= 0) throw new Error(`--${name} needs a number above 0`);
+    if (name !== "days" && !Number.isSafeInteger(value)) throw new Error(`--${name} needs a whole number`);
   }
   return found;
 }

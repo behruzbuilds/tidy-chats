@@ -154,3 +154,9 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+test("readChat accepts spaced JSON and continues after malformed content", async () => {
+  const file = join(temp, "spaced.jsonl");
+  writeFileSync(file, [JSON.stringify(user({})), JSON.stringify(user("Hello")).replace('"type":', '"type" : ')].join("\n"));
+  assert.deepEqual((await readChat(file)).asked, ["Hello"]);
+});

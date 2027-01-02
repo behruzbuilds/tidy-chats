@@ -35,7 +35,7 @@ export function redact(text) {
 export function plainText(content) {
   const text = typeof content === "string"
     ? content
-    : (content ?? []).filter((part) => part?.type === "text").map((part) => part.text).join(" ");
+    : (Array.isArray(content) ? content : []).filter((part) => part?.type === "text").map((part) => part.text).join(" ");
   return text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "").replace(/\s+/g, " ").trim();
 }
 
@@ -51,7 +51,7 @@ export async function readChat(file) {
   const lines = createInterface({ input: createReadStream(file, "utf8"), crlfDelay: Infinity });
   for await (const line of lines) {
     // Transcripts reach 100 MB, mostly rows we do not need, so skip those before parsing.
-    if (!/"type":"(?:user|assistant|system|custom-title|ai-title)"/.test(line)) continue;
+    if (!/"type"\s*:\s*"(?:user|assistant|system|custom-title|ai-title)"/.test(line)) continue;
     let row;
     try { row = JSON.parse(line); } catch { continue; }
     if (row.customTitle || row.aiTitle) chat.title = row.customTitle || row.aiTitle;

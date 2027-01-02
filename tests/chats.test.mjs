@@ -154,3 +154,12 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+test("scan ignores directories with a transcript suffix", async () => {
+  const root = join(temp, "file-types");
+  const folder = join(root, "project");
+  mkdirSync(join(folder, "backup.jsonl"), { recursive: true });
+  save(root, "valid", [user("Keep me")]);
+  const result = await scan(root, { "no-git": true });
+  assert.deepEqual(result.chats.map((item) => item.id), ["valid"]);
+});

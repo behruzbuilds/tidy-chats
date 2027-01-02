@@ -173,8 +173,9 @@ export function transcripts(root) {
   return readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((dir) =>
     readdirSync(join(root, dir.name)).filter((f) => f.endsWith(".jsonl")).map((f) => {
       const file = join(root, dir.name, f);
-      return { file, changed: statSync(file).mtimeMs };
-    }));
+      const info = statSync(file);
+      return info.isFile() ? { file, changed: info.mtimeMs } : null;
+    }).filter(Boolean));
 }
 
 async function inParallel(items, count, work) {

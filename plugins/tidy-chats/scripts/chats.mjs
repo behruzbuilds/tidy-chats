@@ -33,9 +33,10 @@ export function redact(text) {
 }
 
 export function plainText(content) {
+  if (typeof content !== "string" && !Array.isArray(content)) return "";
   const text = typeof content === "string"
     ? content
-    : (content ?? []).filter((part) => part?.type === "text").map((part) => part.text).join(" ");
+    : content.filter((part) => part?.type === "text" && typeof part.text === "string").map((part) => part.text).join(" ");
   return text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "").replace(/\s+/g, " ").trim();
 }
 

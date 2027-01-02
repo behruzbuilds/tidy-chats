@@ -154,3 +154,12 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+test("unexpected content shapes do not hide later requests", async () => {
+  const file = save(temp, "content-shapes", [
+    user({ text: "unsupported" }), user(42),
+    user([{ type: "text", text: {} }, { type: "text", text: "valid block" }]),
+    user("next request"),
+  ]);
+  assert.deepEqual((await readChat(file)).asked, ["valid block", "next request"]);
+});

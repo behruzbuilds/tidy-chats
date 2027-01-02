@@ -190,8 +190,12 @@ const short = (text, length) => (text.length > length ? `${text.slice(0, length)
 function options(args) {
   const found = { rest: [] };
   for (let i = 0; i < args.length; i += 1) {
-    if (["--days", "--project", "--limit", "--last", "--root", "--app-list"].includes(args[i])) found[args[i].slice(2)] = args[++i];
-    else if (args[i].startsWith("--")) found[args[i].slice(2)] = true;
+    if (["--days", "--project", "--limit", "--last", "--root", "--app-list"].includes(args[i])) {
+      const flag = args[i];
+      const value = args[++i];
+      if (!value || value.startsWith("--")) throw new Error(`${flag} requires a value`);
+      found[flag.slice(2)] = value;
+    } else if (args[i].startsWith("--")) found[args[i].slice(2)] = true;
     else found.rest.push(args[i]);
   }
   for (const name of ["days", "limit", "last"]) {

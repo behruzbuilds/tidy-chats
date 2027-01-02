@@ -154,3 +154,16 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+
+test("a missing option value cannot silently widen the scan", () => {
+  for (const flag of ["--root", "--app-list", "--days", "--project", "--limit", "--last"]) {
+    for (const tail of [[], ["--json"]]) {
+      const args = [script, "scan", "--root", temp, "--no-git", flag, ...tail];
+      assert.throws(
+        () => execFileSync(process.execPath, args, { encoding: "utf8", stdio: "pipe", env: { ...process.env, CLAUDE_CONFIG_DIR: temp } }),
+        (error) => error.status === 1 && error.stdout === "" && error.stderr.includes(flag + " requires a value"),
+      );
+    }
+  }
+});

@@ -143,7 +143,7 @@ export function matchApp(sessions, chats) {
       const folder = chat.visited.some((v) => same(v, session.cwd ?? ""));
       if (session.sessionId === `local_${chat.id}`) pairs.push({ session, chat, score: 10 });
       // A chat that went on after the list was made: the listed moment falls inside it.
-      else if (!title && !time && folder && chat.first <= session.lastActivityAt && session.lastActivityAt <= chat.last) pairs.push({ session, chat, score: 2 });
+      else if (!title && !time && folder && Date.parse(chat.first) <= Date.parse(session.lastActivityAt) && Date.parse(session.lastActivityAt) <= Date.parse(chat.last)) pairs.push({ session, chat, score: 2 });
       else if (title || (time && folder)) pairs.push({ session, chat, score: (title ? 4 : 0) + (time ? 4 : 0) + (folder ? 1 : 0) });
     }
   }

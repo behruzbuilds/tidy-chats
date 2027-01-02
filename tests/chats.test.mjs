@@ -154,3 +154,11 @@ test("the command line works and explains mistakes", () => {
   assert.throws(() => cli("show", "zzzz"), /No chat starts with/);
   assert.throws(() => cli("scan", "--days", "x"), /needs a number/);
 });
+
+test("live chat matching respects time zone offsets", () => {
+  const live = { ...chat("live", "", "2026-01-05T12:00:00Z", [temp]), first: "2026-01-05T09:00:00Z" };
+  const inside = session("1", "Notes", "2026-01-05T15:30:00+05:30", temp);
+  const outside = session("2", "Notes", "2026-01-05T10:00:00+05:30", temp);
+  assert.equal(matchApp([inside], [live]).matched[0]?.id, "live");
+  assert.equal(matchApp([outside], [live]).matched.length, 0);
+});
